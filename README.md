@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Journey in ET5001
 
 A small top-down pixel-art game that holds my reflection on ET5001.
@@ -131,3 +132,6 @@ tools/art-preview.html  shows every sprite big
 The folder is a static website. Zip it and send it (the reader unzips it and double-clicks `index.html`),
 or upload it as it is to GitHub Pages, Netlify Drop or itch.io to get a link.
 The fonts (Pixelify Sans and Lora) come from Google Fonts. Without internet the game uses a monospace font and Georgia.
+=======
+# et5001-reflection
+>>>>>>> 683e836293464c492415fa1bbaa430facd7f3d2f
