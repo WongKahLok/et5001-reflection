@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Journey in ET5001</title>
+  <!-- Fonts: a pixel font for the game, a book font for the scrolls
+       (offline they fall back to monospace / Georgia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Pixelify+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game">
+    <!-- the world is drawn here -->
+    <canvas id="screen" width="384" height="216"></canvas>
+
+    <!-- little name tags and the monkey's thoughts -->
+    <div id="tags"></div>
+    <div id="say" class="hidden"><span></span></div>
+
+    <!-- the task: "Stage 1 · Can you find the way through the maze?" -->
+    <div id="goal" class="hidden" aria-live="polite"><span class="goal-name"></span><span class="goal-text"></span></div>
+
+    <!-- floats out after a few seconds; pressing it is optional -->
+    <button id="next" class="hidden" type="button">
+      <span class="next-ask"></span><span class="next-label"></span><span class="next-key">E</span>
+    </button>
+
+    <!-- an open scroll (卷轴) -->
+    <div id="scroll" class="hidden" role="dialog" aria-label="Scroll">
+      <div class="scr">
+        <div class="scr-paper">
+          <div class="scr-text">
+            <div class="scr-inner">
+              <h2 class="scr-title"></h2>
+              <div class="scr-body"></div>
+            </div>
+          </div>
+          <div class="scr-seal" aria-hidden="true">ET<br>5001</div>
+        </div>
+        <div class="scr-rod left"></div>
+        <div class="scr-rod right"></div>
+      </div>
+      <p class="scr-hint"></p>
+    </div>
+
+    <!-- title: disappears with the first step -->
+    <div id="title-screen" class="hidden">
+      <h1 class="title"></h1>
+      <p class="subtitle"></p>
+      <div class="cast"><canvas></canvas><canvas></canvas></div>
+      <p class="blink"></p>
+      <p class="controls">Arrow keys or WASD to walk &nbsp;·&nbsp; Shift to run &nbsp;·&nbsp; M for sound</p>
+    </div>
+
+    <!-- ending: the words above and below the whole journey -->
+    <div id="ending-screen" class="hidden">
+      <h1 class="end-title"></h1>
+      <div class="end-foot">
+        <p class="end-text"></p>
+        <button class="end-again" type="button"></button>
+      </div>
+    </div>
+
+    <!-- pad for touch screens -->
+    <div id="touch" class="hidden">
+      <div class="dpad"><span class="arm up"></span><span class="arm down"></span><span class="arm left"></span><span class="arm right"></span></div>
+    </div>
+
+    <button id="btn-sound" type="button" aria-label="Toggle sound">
+      <svg viewBox="0 0 10 9" shape-rendering="crispEdges" aria-hidden="true">
+        <path d="M1 3h2v3H1zM3 2h1v5H3zM4 1h1v7H4z"/>
+        <path class="waves" d="M6 3h1v3H6zM8 2h1v5H8z"/>
+        <path class="cross" d="M6 2h1v1H6zM9 2h1v1H9zM7 3h2v2H7zM6 5h1v1H6zM9 5h1v1H9z"/>
+      </svg>
+    </button>
+    <div id="debug" class="hidden"></div>
+  </div>
+
+  <!-- Scripts load in this order (plain scripts, so the game also runs when
+       you just double-click index.html — no server needed). -->
+  <script src="js/config.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/reflections.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

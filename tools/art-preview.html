@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Art preview</title>
+<style>
+  body { margin: 0; padding: 16px; background: #1d1f27; color: #ddd; font: 14px system-ui, sans-serif; }
+  h2 { margin: 18px 0 6px; font-size: 15px; color: #ffd34d; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+  .item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #aaa; }
+  canvas { image-rendering: pixelated; background: #6cbf4c; }
+  .note { color: #999; }
+</style>
+</head>
+<body>
+<div class="note">Open this file in a browser after editing <code>js/art.js</code> to see every sprite. Scale: <span id="sc"></span>x (change it with <code>?scale=6</code>)</div>
+<div id="out"></div>
+<script src="../js/config.js"></script>
+<script src="../js/art.js"></script>
+<script>
+  const SCALE = Number(new URLSearchParams(location.search).get('scale') || 4);
+  document.getElementById('sc').textContent = SCALE;
+  Art.init();
+  const out = document.getElementById('out');
+  function section(title) {
+    const h = document.createElement('h2'); h.textContent = title; out.appendChild(h);
+    const row = document.createElement('div'); row.className = 'row'; out.appendChild(row); return row;
+  }
+  function show(row, canvas, label, scale = SCALE) {
+    const wrap = document.createElement('div'); wrap.className = 'item';
+    const c = document.createElement('canvas');
+    c.width = canvas.width * scale; c.height = canvas.height * scale;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.drawImage(canvas, 0, 0, c.width, c.height);
+    wrap.appendChild(c);
+    const t = document.createElement('div'); t.textContent = label; wrap.appendChild(t);
+    row.appendChild(wrap);
+  }
+
+  for (const name of ['monkey', 'professor']) {
+    const row = section('Character: ' + name), ch = Art.chars[name];
+    for (const dir of ['down', 'up', 'right', 'left']) ch.frames[dir].forEach((f, i) => show(row, f, dir + ' ' + i));
+  }
+
+  let row = section('Scroll places and guides');
+  for (const k of ['scroll', 'slab', 'slabRing', 'glow']) show(row, Art.props[k], k);
+  show(row, Art.ui.marker, 'marker');
+  show(row, Art.ui.dot, 'dot');
+  Art.ui.arrows.forEach((a, i) => show(row, a, 'arrow ' + i));
+
+  row = section('Trees & nature');
+  for (const k of ['tree', 'pine', 'bush', 'rock']) Art.props[k].forEach((c, i) => show(row, c, k + ' ' + i));
+  show(row, Art.props.stump, 'stump');
+
+  // everything below is painted onto a little test map
+  const rows = [
+    '..........~~~~~~~~..........',
+    '..====....~~~~~~~~...,,,....',
+    '..====....~~~~~~~~...,,,....',
+    '..====.......~~~~...........',
+    '.......::::..~~~~...""".....',
+    '....:::::::..~~~~...""".....',
+    '....::...::..~~~~...........',
+    '........#####%%####.........',
+    '........#####%%####...mm....',
+  ];
+  const types = { '.': 'grass', ',': 'flowers', '"': 'tall', m: 'mushrooms', '=': 'path', ':': 'dirt', '~': 'water', '#': 'cliff', '%': 'stairs' };
+  const patch = { w: rows[0].length, h: rows.length, ground: rows.map((r) => [...r].map((ch) => types[ch])) };
+  const mask = waterMask(patch), floor = renderGround(patch, mask), river = renderRiver(patch, mask);
+  row = section('Ground and river');
+  [['the river at first', 0], ['half way', 0.5], ['after "Show next step"', 1]].forEach(([label, clearness]) => {
+    const c = makeCanvas(floor.width, floor.height), g = c.getContext('2d');
+    g.drawImage(floor, 0, 0);
+    river.draw(g, 0, 0, c.width, c.height, 1, clearness);
+    show(row, c, label, 2);
+  });
+
+  const hedge = ['HHHHHHH.H', 'H.....H.H', 'H.HHH.H..', 'H...H...H', 'HHHHHHHHH'];
+  const isHedge = (x, y) => (hedge[y] || '')[x] === 'H';
+  const maze = makeCanvas(9 * TILE, 5 * TILE + 8), mg = maze.getContext('2d');
+  hedge.forEach((line, y) => [...line].forEach((ch, x) => {
+    if (ch === 'H') mg.drawImage(drawHedge(x, y, (dx, dy) => isHedge(x + dx, y + dy)), x * TILE, y * TILE + 4 - HEDGE_LIFT);
+  }));
+  row = section('Hedges');
+  show(row, maze, 'maze hedge');
+
+  row = section('More props (lamps stand along the path, the others are ready to use)');
+  for (const k of ['lamp', 'barrel', 'crate', 'bench', 'well']) show(row, Art.props[k], k);
+  show(row, Art.house(6, 5, { roof: 'gray', chimney: true, door: '#b8433a' }), 'house 6x5 gray', 2);
+  show(row, Art.house(5, 4, { roof: 'red', door: '#8a5a33' }), 'house 5x4 red', 2);
+  show(row, Art.house(5, 5, { roof: 'blue' }), 'house 5x5 blue', 2);
+  row = section('Fences (they join up by themselves)');
+  Art.props.fence.forEach((c, i) => show(row, c, 'm' + i));
+</script>
+</body>
+</html>

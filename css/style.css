@@ -1,0 +1,280 @@
+/* ==========================================================================
+   STYLE — the HTML layer on top of the game canvas.
+   --u is the size of ONE game pixel on screen (set by main.js), so
+   everything here scales together with the game.
+   ========================================================================== */
+:root {
+  --u: 3px;
+  --ink: #3b2a1e;
+  --ink-soft: #6a5440;
+  --paper: #fbf1d9;
+  --paper-dark: #efdcb3;
+  --wood: #7a4a2a;
+  --wood-dark: #4a2c18;
+  --gold: #f2b42c;
+  --silk: #2f6f78;                                         /* the cloth edge of the scrolls */
+  --font: 'Pixelify Sans', 'Courier New', monospace;
+  --read-font: 'Lora', Georgia, 'Times New Roman', serif;  /* the text on the scrolls */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #14161c; overflow: hidden; }
+body {
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font); color: var(--ink);
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+button { font-family: inherit; color: inherit; }
+.hidden { display: none !important; }
+
+#game { position: relative; overflow: hidden; background: #14161c; width: 1152px; height: 648px; flex: none; }
+#screen { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+
+/* ---------- the task line ---------- */
+#goal {
+  position: absolute; top: calc(var(--u) * 3); left: 50%; translate: -50% 0;
+  display: flex; align-items: center; gap: calc(var(--u) * 4);
+  padding: calc(var(--u) * 2) calc(var(--u) * 6) calc(var(--u) * 2) calc(var(--u) * 2);
+  font-size: calc(var(--u) * 6.5); line-height: 1.25; white-space: nowrap;
+  background: var(--paper);
+  border: var(--u) solid var(--wood-dark); border-radius: calc(var(--u) * 3);
+  box-shadow: inset 0 0 0 var(--u) #fffaf0, 0 var(--u) 0 rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+#goal.drop { animation: drop-in 0.35s ease-out; }
+#game.reading #goal { display: none; }
+.goal-name {
+  padding: 0 calc(var(--u) * 4); border-radius: calc(var(--u) * 2);
+  color: var(--paper); background: var(--wood); font-weight: 600;
+}
+.goal-name:empty { display: none; }
+.goal-name:empty + .goal-text { margin-left: calc(var(--u) * 4); }
+#goal.answer { background: #ffe9a3; box-shadow: inset 0 0 0 var(--u) #fff6d2, 0 var(--u) 0 rgba(0, 0, 0, 0.35); }
+#goal.answer.drop { animation: drop-in 0.35s ease-out, pulse 0.5s 0.5s ease-out; }
+
+/* ---------- "Show next step" ---------- */
+#next {
+  position: absolute; left: 50%; bottom: calc(var(--u) * 4); translate: -50% 0;
+  display: flex; align-items: center; gap: calc(var(--u) * 4);
+  padding: calc(var(--u) * 2.5) calc(var(--u) * 3.5) calc(var(--u) * 2.5) calc(var(--u) * 6);
+  font-size: calc(var(--u) * 7); line-height: 1.2; white-space: nowrap; cursor: pointer;
+  background: var(--gold);
+  border: var(--u) solid var(--wood-dark); border-radius: calc(var(--u) * 4);
+  box-shadow: inset 0 0 0 var(--u) #ffdc7c, 0 calc(var(--u) * 2) 0 rgba(0, 0, 0, 0.35);
+  animation: float-out 0.7s cubic-bezier(0.2, 1.3, 0.4, 1), hover 2.2s 0.7s ease-in-out infinite;
+}
+#next:hover { background: #ffc94a; }
+#next:active { box-shadow: inset 0 0 0 var(--u) #ffdc7c; }
+#next:focus-visible, .end-again:focus-visible, #btn-sound:focus-visible { outline: var(--u) solid #fff; outline-offset: var(--u); }
+.next-ask { color: #6b3f0c; }
+.next-ask:empty { display: none; }
+.next-label { font-weight: 600; }
+.next-key {
+  padding: 0 calc(var(--u) * 2.5); border-radius: calc(var(--u) * 1.5);
+  background: var(--paper); box-shadow: 0 var(--u) 0 #b57f14; font-weight: 600;
+}
+#game.touch-mode .next-key { display: none; }
+#game.touch-mode #next { padding-right: calc(var(--u) * 6); }
+
+/* ---------- the monkey's thoughts ---------- */
+#say {
+  --tail: 0px;
+  position: absolute; transform: translate(-50%, -100%); pointer-events: none;
+  margin-top: calc(var(--u) * -4); padding: calc(var(--u) * 1.5) calc(var(--u) * 5);
+  font-size: calc(var(--u) * 6.5); line-height: 1.3; white-space: nowrap;
+  background: #fff; border: var(--u) solid var(--wood-dark); border-radius: calc(var(--u) * 4);
+  animation: fade-in 0.2s;
+}
+#say::after {
+  content: ''; position: absolute; left: calc(50% + var(--tail)); top: 100%; margin-left: calc(var(--u) * -2.5);
+  width: calc(var(--u) * 4); height: calc(var(--u) * 4);
+  margin-top: calc(var(--u) * -2.2); rotate: 45deg;
+  background: #fff; border: solid var(--wood-dark); border-width: 0 var(--u) var(--u) 0;
+}
+
+/* ---------- name tags in the world ---------- */
+#tags { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.tag {
+  position: absolute; translate: -50% -100%;
+  padding: 0 calc(var(--u) * 2.5);
+  font-size: calc(var(--u) * 5.5); line-height: 1.45; white-space: nowrap;
+  background: var(--paper);
+  border: var(--u) solid var(--wood-dark); border-radius: calc(var(--u) * 2);
+}
+.tag.exit { background: var(--gold); font-weight: 600; }
+
+/* ---------- an open scroll (卷轴) ---------- */
+#scroll {
+  --open: 0;                                                /* 0 = rolled up, 1 = flat (moved by ui.js) */
+  --drop: calc(var(--u) * 3);                               /* height of the shadow */
+  position: absolute; inset: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 5);
+  background: rgba(12, 16, 34, 0); transition: background 0.4s;
+}
+#scroll.open { background: rgba(12, 16, 34, 0.5); }
+.scr { position: relative; width: calc(var(--u) * 330); height: calc(var(--u) * 178); }
+.scr-paper {
+  position: absolute; inset: calc(var(--u) * 8) 0;
+  background:
+    linear-gradient(90deg, rgba(110, 70, 25, 0.4), transparent 7%, transparent 93%, rgba(110, 70, 25, 0.4)),
+    var(--paper);
+  border: solid var(--silk); border-width: calc(var(--u) * 9) 0;
+  box-shadow: inset 0 var(--u) 0 #d9b45f, inset 0 calc(var(--u) * -1) 0 #d9b45f, 0 var(--drop) 0 rgba(0, 0, 0, 0.3);
+  clip-path: inset(0 calc(50% * (1 - var(--open))) calc(var(--drop) * -1)); /* (its shadow below stays visible) */
+}
+/* woven pattern on the silk */
+.scr-paper::before, .scr-paper::after {
+  content: ''; position: absolute; left: 0; right: 0; height: calc(var(--u) * 9);
+  background:
+    radial-gradient(circle, #d9b45f 0 18%, transparent 20%) 0 0 / calc(var(--u) * 9) 100%,
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.1) 0 var(--u), transparent var(--u) calc(var(--u) * 4));
+}
+.scr-paper::before { top: calc(var(--u) * -9); }
+.scr-paper::after { bottom: calc(var(--u) * -9); }
+.scr-rod {
+  position: absolute; top: calc(var(--u) * 4); bottom: calc(var(--u) * 4); width: calc(var(--u) * 12);
+  background: linear-gradient(90deg, #2a1c16 0 8%, #8a4a28 8% 20%, #cf8a50 20% 36%, #b5693a 36% 64%, #8a4627 64% 92%, #2a1c16 92%);
+  border: solid #2a1c16; border-width: var(--u) 0; box-shadow: 0 var(--drop) 0 rgba(0, 0, 0, 0.3);
+  will-change: transform;
+}
+.scr-rod::before, .scr-rod::after {                          /* the knobs */
+  content: ''; position: absolute; left: 20%; width: 60%; height: calc(var(--u) * 5);
+  background: linear-gradient(90deg, #f7d98a 0 30%, #d9a53c 30% 70%, #a8741c 70%);
+  border: var(--u) solid #2a1c16;
+}
+.scr-rod::before { bottom: 100%; border-bottom: 0; }
+.scr-rod::after { top: 100%; border-top: 0; }
+.scr-rod.left { left: calc(var(--u) * -6); transform: translateX(calc(var(--u) * 165 * (1 - var(--open)))); }
+.scr-rod.right { right: calc(var(--u) * -6); transform: translateX(calc(var(--u) * -165 * (1 - var(--open)))); }
+
+.scr-text {
+  position: absolute; inset: calc(var(--u) * 5) calc(var(--u) * 14);
+  display: flex; padding: 0 calc(var(--u) * 12);
+  font-family: var(--read-font); line-height: 1.55;
+  overflow: hidden; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--wood) transparent;
+  opacity: 0; transition: opacity 0.2s;
+}
+#scroll.open .scr-text { opacity: 1; transition: opacity 0.5s 0.45s; }
+.scr-text.long {
+  overflow-y: auto; touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(transparent, #000 1.2em, #000 calc(100% - 1.2em), transparent);
+  mask-image: linear-gradient(transparent, #000 1.2em, #000 calc(100% - 1.2em), transparent);
+}
+.scr-text.long .scr-inner { padding: 1.2em 0; }             /* so the first and last line are never faded */
+.scr-inner { margin: auto; width: 100%; }                   /* short texts sit in the middle */
+.scr-title {
+  margin: 0 0 calc(var(--u) * 5); text-align: center;
+  font: 600 calc(var(--u) * 12) / 1.1 var(--font); color: var(--wood);
+}
+.scr-title:empty { display: none; }
+.scr-body p { margin: 0 0 0.7em; }
+.scr-body ul { margin: 0 0 0.7em; padding-left: 1.3em; }
+.scr-body > :last-child { margin-bottom: 0; }
+.scr-body strong { font-weight: 600; }
+.scr-seal {
+  position: absolute; right: calc(var(--u) * 9); bottom: calc(var(--u) * 5);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 1.5); text-align: center;
+  font-size: calc(var(--u) * 4.5); line-height: 1.05; font-weight: 600;
+  color: #fff3df; background: #b5392c; border-radius: var(--u); rotate: -3deg;
+}
+.scr-hint {
+  margin: 0; font-size: calc(var(--u) * 7); line-height: 1; color: #fff; text-shadow: 0 var(--u) 0 #000;
+  opacity: 0; transition: opacity 0.4s;
+}
+#scroll.ready .scr-hint { opacity: 1; animation: hover 2s ease-in-out infinite; }
+
+/* ---------- title ---------- */
+#title-screen {
+  position: absolute; inset: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; color: #fff;
+  background: rgba(12, 16, 34, 0.58);
+  transition: opacity 0.6s;
+}
+#title-screen.away { opacity: 0; pointer-events: none; }
+.title {
+  margin: 0; font-size: calc(var(--u) * 28); line-height: 1; font-weight: 600; color: var(--gold);
+  text-shadow: 0 calc(var(--u) * 2) 0 #7a4a12, 0 calc(var(--u) * 4) 0 rgba(0, 0, 0, 0.45);
+}
+.subtitle { margin: calc(var(--u) * 4) 0 calc(var(--u) * 10); font-size: calc(var(--u) * 8); text-shadow: 0 var(--u) 0 #000; }
+.subtitle:empty { margin-bottom: calc(var(--u) * 6); }
+.cast { display: flex; gap: calc(var(--u) * 14); align-items: flex-end; margin-bottom: calc(var(--u) * 10); }
+.cast canvas { width: calc(var(--u) * 32); height: auto; image-rendering: pixelated; filter: drop-shadow(0 var(--u) 0 rgba(0, 0, 0, 0.4)); }
+.blink { margin: 0 0 calc(var(--u) * 5); font-size: calc(var(--u) * 8.5); text-shadow: 0 var(--u) 0 #000; animation: blink 1.2s steps(2, start) infinite; }
+.controls { margin: 0; font-size: calc(var(--u) * 5.5); opacity: 0.9; text-shadow: 0 var(--u) 0 #000; }
+#game.touch-mode .controls { display: none; }
+
+/* ---------- ending ---------- */
+#ending-screen {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: calc(var(--u) * 14) 0 calc(var(--u) * 9);
+  text-align: center; color: #fff;
+  animation: fade-in 1s 2s both;
+}
+.end-title { margin: 0; font-size: calc(var(--u) * 18); line-height: 1; font-weight: 600; color: var(--gold); text-shadow: 0 calc(var(--u) * 1.5) 0 #7a4a12; }
+.end-foot { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4); }
+.end-text { margin: 0; font-size: calc(var(--u) * 8); line-height: 1.2; }
+.end-again {
+  pointer-events: auto; cursor: pointer;
+  padding: calc(var(--u) * 1.5) calc(var(--u) * 7); font-size: calc(var(--u) * 6.5); font-weight: 600; line-height: 1.2;
+  color: var(--ink); background: var(--paper);
+  border: var(--u) solid var(--wood-dark); border-radius: calc(var(--u) * 3);
+}
+.end-again:hover { background: #fff; }
+
+/* ---------- touch pad ---------- */
+#touch { position: fixed; inset: 0; pointer-events: none; }   /* in the corner of the window, so it covers less of the maze */
+#scroll.open ~ #touch, #title-screen:not(.away) ~ #touch, #ending-screen:not(.hidden) ~ #touch { display: none; }
+.dpad {
+  --size: max(calc(var(--u) * 62), 120px);
+  position: absolute; left: 10px; bottom: 10px; width: var(--size); height: var(--size);
+  border-radius: 50%; background: rgba(0, 0, 0, 0.22);
+  pointer-events: auto; touch-action: none;
+}
+.dpad .arm {
+  position: absolute; width: 34%; height: 34%;
+  background: rgba(251, 241, 217, 0.75); border-radius: calc(var(--u) * 2);
+  box-shadow: 0 var(--u) 0 rgba(0, 0, 0, 0.3);
+}
+.dpad .up { left: 33%; top: 4%; }
+.dpad .down { left: 33%; bottom: 4%; }
+.dpad .left { top: 33%; left: 4%; }
+.dpad .right { top: 33%; right: 4%; }
+.dpad[data-dir*="up"] .up, .dpad[data-dir*="down"] .down,
+.dpad[data-dir*="left"] .left, .dpad[data-dir*="right"] .right { background: var(--gold); }
+
+/* phones held upright */
+@media (orientation: portrait) and (pointer: coarse) {
+  body { flex-direction: column; }
+  body::after { content: 'Turn your phone sideways for a bigger picture'; margin-top: 18px; font-size: 16px; color: var(--paper-dark); }
+}
+
+/* ---------- sound button, debug line ---------- */
+#btn-sound {
+  position: absolute; top: calc(var(--u) * 3); right: calc(var(--u) * 4); padding: 0; cursor: pointer;
+  width: calc(var(--u) * 14); height: calc(var(--u) * 14); color: var(--ink);
+  background: var(--paper); border: var(--u) solid var(--wood-dark); border-radius: calc(var(--u) * 3);
+  box-shadow: 0 var(--u) 0 rgba(0, 0, 0, 0.35);
+}
+#btn-sound svg { width: 64%; height: 64%; display: block; margin: auto; fill: currentColor; }
+#btn-sound .cross { display: none; fill: #c0392b; }
+#btn-sound.muted { color: #9a8a76; }
+#btn-sound.muted .waves { display: none; }
+#btn-sound.muted .cross { display: inline; }
+#debug {
+  position: absolute; left: 50%; top: calc(var(--u) * 20); translate: -50% 0;
+  padding: var(--u) calc(var(--u) * 3); border-radius: var(--u);
+  background: rgba(0, 0, 0, 0.65); color: #7CFC00;
+  font: calc(var(--u) * 5) / 1.2 monospace; white-space: nowrap; pointer-events: none;
+}
+
+@keyframes drop-in { from { transform: translateY(calc(var(--u) * -20)); } to { transform: none; } }
+@keyframes pulse { 40% { transform: scale(1.06); } }
+@keyframes float-out { from { transform: translateY(calc(var(--u) * 40)); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hover { 50% { transform: translateY(calc(var(--u) * -2.5)); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
