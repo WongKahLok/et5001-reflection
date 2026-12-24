@@ -2,12 +2,10 @@
 
 A small top-down pixel-art game that holds my reflection on ET5001.
 
-You play a **monkey** on a short walk with two obstacles that look impossible, but are not:
+You play a **monkey** on a short walk with two obstacles:
 
-1. **The maze** cannot be solved. But there is plenty of space beside it: just walk around.
-   At the other end a scroll waits with my reflection.
-2. **The river** has no bridge. But the water is very shallow: just walk across.
-   The scroll on the far side holds my reflection, and there the game ends.
+1. **The maze**. At the other end a scroll waits with my reflection.
+2. **The river**. The scroll on the far side holds my reflection, and there the game ends.
 
 ## Run it
 
